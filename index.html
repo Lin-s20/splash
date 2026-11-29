@@ -147,6 +147,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div class="lbl">機器人數量</div><div class="row" id="optN"></div>
 <div class="lbl">我的移動速度</div><div class="row" id="optS"></div>
 <div class="lbl" style="margin-top:10px">每個人有幾條命（大家一樣）</div><div class="row" id="optL"></div>
+<div class="lbl" style="margin-top:10px">電腦移動速度</div><div class="row" id="optBS"></div>
 <div class="lbl" style="margin-top:10px">電腦有幾條命</div><div class="row" id="optBL"></div>
 <div class="lbl" style="margin-top:10px">開局可同時放幾顆水球（大家一樣）</div><div class="row" id="optB"></div>
 <div class="lbl" style="margin-top:10px">每個機器人的難度</div>
@@ -200,7 +201,7 @@ const COLORS=[['#ffd23f','#c99700'],['#ff6b5a','#c23e2e'],['#7ee081','#3c9e47'],
 const HATS=[['none','無'],['straw','草帽'],['crown','皇冠'],['beanie','毛帽'],['chef','廚師帽'],['bow','蝴蝶結'],['pirate','海盜帽'],['prop','螺旋槳帽'],['bunny','兔耳'],['wizard','魔法帽'],['cowboy','牛仔帽'],['halo','光環'],['flower','小花'],['phones','耳機'],['dino','恐龍刺']];
 const SHAPES=[['round','圓圓'],['square','方方'],['drop','水滴'],['bean','豆豆']];
 const ACCS=[['none','無'],['shades','墨鏡'],['glasses','圓眼鏡'],['blush','腮紅'],['scarf','圍巾'],['ring','游泳圈'],['mustache','小鬍子'],['cape','披風'],['bowtie','領結'],['mask','口罩'],['wings','翅膀'],['star','星星貼紙']];
-const DIFF=[{n:'簡單',bomb:.45,cool:[.9,1.7],wander:.3,spd:3},{n:'普通',bomb:.85,cool:[.3,.9],wander:.08,spd:3.4},{n:'困難',bomb:.97,cool:[.12,.4],wander:.02,spd:3.9}];
+const DIFF=[{n:'簡單',bomb:.45,cool:[.9,1.7],wander:.3,spd:2.4},{n:'普通',bomb:.85,cool:[.3,.9],wander:.08,spd:2.8},{n:'困難',bomb:.97,cool:[.12,.4],wander:.02,spd:3.2}];
 const DESERT=["###############","#.............#","#.##.#...#.##.#","#.#.........#.#","#...##.#.##...#","#.1.........2.#","#.#.#.#.#.#.#.#","#.2.........1.#","#...##.#.##...#","#.#.........#.#","#.##.#...#.##.#","#.............#","###############"];
 const SPACE=["###############","#.............#","#.#1#.#.#.#2#.#","#.............#","#.##.#...#.##.#","#....3...4....#","#.#.#.#.#.#.#.#","#....4...3....#","#.##.#...#.##.#","#.............#","#.#2#.#.#.#1#.#","#.............#","###############"];
 const MAZE=["###############","#.....#.#.....#","#.###.#.#.###.#","#...#.....#...#","###.#.###.#.###","#.....#.#.....#","#.###.....###.#","#.....#.#.....#","###.#.###.#.###","#...#.....#...#","#.###.#.#.###.#","#.....#.#.....#","###############"];
@@ -215,12 +216,12 @@ const MAPS=[
  {name:'迷宮花園',tip:'彎彎曲曲的小路，小心被堵',floor:['#d4ecb0','#c7e3a0'],wall:['#2b6a2f','#4c9a4f'],ws:'hedge',crate:['#a8502d','#e8924c','#8a4b16'],cs:'pot',dens:.5,maze:true}
 ];
 const PSPD=[[.75,'慢'],[1,'普通'],[1.3,'快'],[1.6,'超快']];
-const GIFTS={shield:'護盾：擋下一次水柱',dash:'衝刺：8 秒內跑超快',big:'超級水柱：8 秒內威力 +3',invis:'隱形：8 秒內電腦看不到你',tele:'瞬間移動：傳送到安全的地方',rain:'水球雨：對手頭上掉下水球',pack:'大禮包：水球 +2、威力 +1'};
+const GIFTS={shield:'護盾：擋下一次水柱',dash:'衝刺：8 秒內跑快一點',big:'超級水柱：8 秒內威力 +3',invis:'隱形：8 秒內電腦看不到你',tele:'瞬間移動：傳送到安全的地方',rain:'水球雨：對手頭上掉下水球',pack:'大禮包：水球 +2、威力 +1',devil:'糟糕！惡魔禮物：6 秒內變超慢'};
 const ITEM={b:{c:'#7cc8ff',t:'球'},r:{c:'#ff9f6b',t:'力'},s:{c:'#9be87e',t:'速'}};
 
 let S={c:0,h:1,a:0,map:0,diff:1,bots:3,bd:null,sb:2,ps:1,mode:'single',nick:'',zoom:innerWidth<600};
 try{Object.assign(S,JSON.parse(localStorage.getItem('splashCfg')||'{}'))}catch(e){}
-const clampS=()=>{S.c=Math.min(Math.max(S.c|0,0),COLORS.length-1);S.h=Math.min(Math.max(S.h|0,0),HATS.length-1);S.a=Math.min(Math.max(S.a|0,0),ACCS.length-1);S.s=Math.min(Math.max(S.s|0,0),SHAPES.length-1);S.map=Math.min(Math.max(S.map|0,0),MAPS.length);S.diff=Math.min(Math.max(S.diff|0,0),2);S.bots=Math.min(Math.max(S.bots|0,0),8);if(!['single','local2','online'].includes(S.mode))S.mode='single';if(typeof S.nick!='string'||!S.nick)S.nick='玩家'+(10+Math.random()*90|0);if(![1,2,3,5,8,99].includes(S.sb))S.sb=3;S.ps=Math.min(Math.max(S.ps|0,0),3);if(![1,3,5].includes(S.lives))S.lives=3;if(![0,1,3,5].includes(S.blives))S.blives=0;if(!['big','auto','classic'].includes(S.msz)||!S.msz2){S.msz='auto';S.msz2=1}if(!Array.isArray(S.bd))S.bd=[];for(let i=0;i<8;i++)S.bd[i]=Math.min(Math.max((S.bd[i]??S.diff)|0,0),2);S.bd.length=8};clampS();
+const clampS=()=>{S.c=Math.min(Math.max(S.c|0,0),COLORS.length-1);S.h=Math.min(Math.max(S.h|0,0),HATS.length-1);S.a=Math.min(Math.max(S.a|0,0),ACCS.length-1);S.s=Math.min(Math.max(S.s|0,0),SHAPES.length-1);S.map=Math.min(Math.max(S.map|0,0),MAPS.length);S.diff=Math.min(Math.max(S.diff|0,0),2);S.bots=Math.min(Math.max(S.bots|0,0),8);if(!['single','local2','online'].includes(S.mode))S.mode='single';if(typeof S.nick!='string'||!S.nick)S.nick='玩家'+(10+Math.random()*90|0);if(![1,2,3,5,8,99].includes(S.sb))S.sb=3;S.ps=Math.min(Math.max(S.ps|0,0),3);if(![1,3,5].includes(S.lives))S.lives=3;if(![0,1,3,5].includes(S.blives))S.blives=0;if(![0,1,2].includes(S.bspd))S.bspd=1;if(!['big','auto','classic'].includes(S.msz)||!S.msz2){S.msz='auto';S.msz2=1}if(!Array.isArray(S.bd))S.bd=[];for(let i=0;i<8;i++)S.bd[i]=Math.min(Math.max((S.bd[i]??S.diff)|0,0),2);S.bd.length=8};clampS();
 let onSave=null;
 const save=()=>{try{localStorage.setItem('splashCfg',JSON.stringify(S))}catch(e){}if(onSave)onSave()};
 let wins=0;try{wins=+localStorage.getItem('splashWins')||0}catch(e){}
@@ -284,7 +285,7 @@ function newGame(){
     let L;
     if(human)L=h.L;
     else L={bot:true};
-    return{id:human?h.id:'bot'+i,name:human?h.name:'',human,inp:{dirs:[]},x:s[0],y:s[1],fx:s[0],fy:s[1],tx:s[0],ty:s[1],p:0,mv:false,face:[0,1],spd:human?3.4*h.sp:D.spd,buff:{shield:false,dash:0,big:0,invis:0},frozen:0,inv:0,lives:human||!S.blives?S.lives:S.blives,max:S.sb,rng:1,ghost:new Set(),lp:null,alive:true,dt:0,ai:!human,D,L,cool:1+Math.random(),want:null}});
+    return{id:human?h.id:'bot'+i,name:human?h.name:'',human,inp:{dirs:[]},x:s[0],y:s[1],fx:s[0],fy:s[1],tx:s[0],ty:s[1],p:0,mv:false,face:[0,1],spd:human?3.4*h.sp:D.spd*[.75,1,1.25][S.bspd],buff:{shield:false,dash:0,big:0,invis:0,slow:0},frozen:0,inv:0,lives:human||!S.blives?S.lives:S.blives,max:S.sb,rng:1,ghost:new Set(),lp:null,alive:true,dt:0,ai:!human,D,L,cool:1+Math.random(),want:null}});
   P=ents.find(e=>e.id==myId())||ents[0];P2=mode=='local2'?ents[1]:null;
   LIVES=Math.max(S.lives,S.blives||0);cam.set=false;giftT=5;planes=[];drops=[];pt=0;endT=0;state='play';held.length=0;held2.length=0;touchDirs=[];
   $('mapName').textContent=TH.name+'・'+(hs.length>1?hs.length+' 位玩家＋':'')+nbot+' 個電腦';$('ov').hidden=true;if(!$('game').hidden)resize();
@@ -292,11 +293,12 @@ function newGame(){
 
 function portalDest(x,y){const p=portals.find(o=>o[0]==x&&o[1]==y);if(!p)return null;const q=portals.find(o=>o!==p&&o[2]==p[2]);return q?[q[0],q[1]]:null}
 
+const spdMul=e=>(e.buff.dash>0?1.3:1)*(e.buff.slow>0?.55:1);
 function step(e,dt){
   if(e.mv&&e.want){const mx=e.tx-e.fx,my=e.ty-e.fy;if(e.want[0]==-mx&&e.want[1]==-my){[e.fx,e.tx]=[e.tx,e.fx];[e.fy,e.ty]=[e.ty,e.fy];e.p=1-e.p;e.face=e.want}}
   if(e.mv){
     const ice=floor[e.ty][e.tx]==1||floor[e.fy][e.fx]==1;
-    e.p+=e.spd*(ice?1.75:1)*(e.buff.dash>0?1.6:1)*dt;
+    e.p+=e.spd*(ice?1.75:1)*spdMul(e)*dt;
     if(e.p>=1){
       e.mv=false;e.x=e.tx;e.y=e.ty;
       const d=floor[e.y][e.x]==2&&portalDest(e.x,e.y);
@@ -327,7 +329,7 @@ const inputDirs=()=>touchDirs.length?touchDirs:held.slice().reverse();
 function playerMove(e,dt){
   for(const b of[...e.ghost])if(!bombs.includes(b)||Math.abs(e.x-b.x)>=1||Math.abs(e.y-b.y)>=1)e.ghost.delete(b);
   let[tx,ty]=tileOf(e);
-  const dist=e.spd*1.15*(floor[ty][tx]==1?1.75:1)*(e.buff.dash>0?1.6:1)*dt,dirs=e.inp.dirs;
+  const dist=e.spd*1.15*(floor[ty][tx]==1?1.75:1)*spdMul(e)*dt,dirs=e.inp.dirs;
   e.mv=false;
   for(const d of dirs){const ox=e.x,oy=e.y;freeMove(e,DIRS[d],dist);if(Math.abs(e.x-ox)+Math.abs(e.y-oy)>1e-5){e.mv=true;e.face=DIRS[d];break}}
   if(!e.mv&&dirs.length)e.face=DIRS[dirs[0]];
@@ -401,9 +403,10 @@ function spawnGift(){
 function gift(e){
   const k=pick(Object.keys(GIFTS));
   if(k=='shield')e.buff.shield=true;
-  if(k=='dash')e.buff.dash=8;
+  if(k=='dash'){e.buff.dash=8;e.buff.slow=0}
   if(k=='big')e.buff.big=8;
   if(k=='invis')e.buff.invis=8;
+  if(k=='devil'){e.buff.slow=6;e.buff.dash=0}
   if(k=='pack'){if(e.max<99)e.max=Math.min(e.max+2,10);e.rng=Math.min(e.rng+1,7)}
   if(k=='tele'){const dm=dangerMap(),[ex,ey]=tileOf(e),occ=new Set(ents.filter(o=>o.alive&&o!=e).map(o=>tileOf(o).join(',')));
     const c=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(grid[y][x]==0&&floor[y][x]!=2&&!bombAt(x,y)&&dm[y][x]==99&&!occ.has(x+','+y)&&Math.abs(x-ex)+Math.abs(y-ey)>=5)c.push([x,y]);
@@ -414,7 +417,7 @@ function gift(e){
     let made=0;for(const[x,y]of c){if(made>=5)break;if(grid[y][x]!=0||bombAt(x,y)||!safe(x,y))continue;
       const nb={x,y,t:2.4,r:2,o:null,born:time};bombs.push(nb);BG[y][x]=nb;dmCache=null;sparks.push({x,y,t:0});made++;
       for(const o of ents)if(o.ghost&&Math.abs(o.x-x)<1&&Math.abs(o.y-y)<1)o.ghost.add(nb)}}
-  notify(e,'獲得 '+GIFTS[k]);
+  notify(e,k=='devil'?GIFTS[k]:'獲得 '+GIFTS[k]);
   if(k=='rain')for(const o of ents)if(o!=e&&o.alive&&o.human)notify(o,'小心！'+(e.human?e.name:'電腦')+' 叫來了水球雨');
 }
 function update(dt){
@@ -430,12 +433,12 @@ function update(dt){
   drops=drops.filter(d=>{d.t+=dt;if(d.t<1.4)return true;if(grid[d.y][d.x]==0&&!items[d.y][d.x]){items[d.y][d.x]='g';sparks.push({x:d.x,y:d.y,t:0})}return false});
   for(const e of ents){
     if(!e.alive){e.dt+=dt;continue}
-    const B=e.buff;if(B.invis>0)B.invis-=dt;if(B.dash>0)B.dash-=dt;if(B.big>0)B.big-=dt;if(e.inv>0)e.inv-=dt;
+    const B=e.buff;if(B.slow>0)B.slow-=dt;if(B.invis>0)B.invis-=dt;if(B.dash>0)B.dash-=dt;if(B.big>0)B.big-=dt;if(e.inv>0)e.inv-=dt;
     if(e.frozen>0){e.frozen-=dt;e.mv=false}
     else if(e.ai){think(e,dt);step(e,dt)}else playerMove(e,dt);
     const[x,y]=tileOf(e);
     if(flames[y][x]>0&&e.inv<=0){if(B.shield){B.shield=false;e.inv=1.2;notify(e,'護盾擋下了一次！')}else if(e.lives>1){if(e==P||e==P2)sfx.hit();e.lives--;e.inv=2.2;e.hitT=.6;sparks.push({x,y,t:0});notify(e,'被淋到了！還剩 '+e.lives+' 條命')}else{e.lives=0;e.alive=false;e.dt=0;continue}}
-    const it=items[y][x];if(it){items[y][x]=null;if(e==P||e==P2)sfx.pick();if(it=='g')gift(e);if(it=='b'&&e.max<99)e.max=Math.min(e.max+1,10);if(it=='r')e.rng=Math.min(e.rng+1,7);if(it=='s')e.spd=Math.min(e.spd+.6,9)}
+    const it=items[y][x];if(it){items[y][x]=null;if(e==P||e==P2)sfx.pick();if(it=='g')gift(e);if(it=='b'&&e.max<99)e.max=Math.min(e.max+1,10);if(it=='r')e.rng=Math.min(e.rng+1,7);if(it=='s')e.spd=e.ai?Math.min(e.spd+.35,4.2):Math.min(e.spd+.6,9)}
   }
   if(state=='play'){
     const alive=ents.filter(e=>e.alive),hA=alive.filter(e=>e.human);
@@ -575,6 +578,8 @@ function drawEnt(e){
   if(e.buff.shield){ctx.strokeStyle='rgba(140,230,255,.9)';ctx.lineWidth=T*.06;ctx.beginPath();ctx.arc(cx,cy-hop-r*.1,r*1.35,0,7);ctx.stroke();ctx.fillStyle='rgba(140,230,255,.15)';ctx.fill()}
   if(e.buff.dash>0){ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=T*.05;for(const o of[-.3,0,.3]){ctx.beginPath();ctx.moveTo(cx-e.face[0]*r*1.2+o*r*e.face[1],cy-e.face[1]*r*1.2+o*r*e.face[0]);ctx.lineTo(cx-e.face[0]*r*1.9+o*r*e.face[1],cy-e.face[1]*r*1.9+o*r*e.face[0]);ctx.stroke()}}
   if(LIVES>1){const n=e.lives,w=T*.2;for(let i=0;i<n;i++){const hx=cx+(i-(n-1)/2)*w,hy=cy+r*1.18;heart(ctx,hx,hy,T*.085,e.human?'#ff5a7a':'#ff4d4d')}}
+  if(e.buff.slow>0){const hy=cy-hop-r*.95;ctx.fillStyle='#7b1fa2';for(const sx of[-1,1]){ctx.beginPath();ctx.moveTo(cx+sx*r*.55,hy+r*.25);ctx.lineTo(cx+sx*r*.85,hy-r*.45);ctx.lineTo(cx+sx*r*.25,hy+r*.12);ctx.closePath();ctx.fill()}
+    ctx.strokeStyle='rgba(156,39,176,.7)';ctx.lineWidth=T*.05;ctx.beginPath();ctx.arc(cx,cy-hop,r*1.25,time*3,time*3+4.2);ctx.stroke()}
   if(e.buff.big>0)circ(ctx,cx+r*.85,cy-r*.85,T*.1,'#ff9f6b');
   if(e.frozen>0){ctx.fillStyle='rgba(170,225,255,.55)';rr(ctx,cx-r*1.1,cy-r*1.3,r*2.2,r*2.3,r*.3);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=T*.04;ctx.stroke()}
 }
@@ -668,7 +673,7 @@ addEventListener('resize',()=>{if(!$('game').hidden)resize()});addEventListener(
 let hudT=0;
 function drawHud(){
   $('hud').innerHTML='<span class="chip">生命<b>'+'♥'.repeat(Math.max(0,P.lives|0))+'</b></span>'
-    +(P.buff.shield?'<span class="chip buff">護盾</span>':'')+(P.buff.dash>0?'<span class="chip buff">衝刺<b>'+Math.ceil(P.buff.dash)+'s</b></span>':'')+(P.buff.big>0?'<span class="chip buff">超級水柱<b>'+Math.ceil(P.buff.big)+'s</b></span>':'')+(P.buff.invis>0?'<span class="chip buff">隱形<b>'+Math.ceil(P.buff.invis)+'s</b></span>':'')+(P.frozen>0?'<span class="chip buff">冰凍中<b>'+Math.ceil(P.frozen)+'s</b></span>':'');
+    +(P.buff.shield?'<span class="chip buff">護盾</span>':'')+(P.buff.dash>0?'<span class="chip buff">衝刺<b>'+Math.ceil(P.buff.dash)+'s</b></span>':'')+(P.buff.big>0?'<span class="chip buff">超級水柱<b>'+Math.ceil(P.buff.big)+'s</b></span>':'')+(P.buff.slow>0?'<span class="chip buff" style="background:#9c27b0;color:#fff">變慢<b style="color:#fff">'+Math.ceil(P.buff.slow)+'s</b></span>':'')+(P.buff.invis>0?'<span class="chip buff">隱形<b>'+Math.ceil(P.buff.invis)+'s</b></span>':'')+(P.frozen>0?'<span class="chip buff">冰凍中<b>'+Math.ceil(P.frozen)+'s</b></span>':'');
 }
 
 /* ---------- menu ---------- */
@@ -702,6 +707,7 @@ buildMapCards();
 function renderBots(){
   $('optS').innerHTML=PSPD.map((v,i)=>'<button class="ch" data-i="'+i+'" aria-pressed="'+(S.ps==i)+'">'+v[1]+'</button>').join('');
   $('optZ').innerHTML=[['auto','自動填滿螢幕'],['big','25×17（17:25）'],['classic','經典 15×13']].map(v=>'<button class="ch" data-z="'+v[0]+'" aria-pressed="'+(S.msz==v[0])+'">'+v[1]+'</button>').join('');
+  $('optBS').innerHTML=['慢','普通','快'].map((v,i)=>'<button class="ch" data-n="'+i+'" aria-pressed="'+(S.bspd==i)+'">'+v+'</button>').join('');
   $('optBL').innerHTML=[[0,'跟玩家一樣'],[1,'1 條'],[3,'3 條'],[5,'5 條']].map(v=>'<button class="ch" data-n="'+v[0]+'" aria-pressed="'+(S.blives==v[0])+'">'+v[1]+'</button>').join('');
   $('optL').innerHTML=[1,3,5].map(n=>'<button class="ch" data-n="'+n+'" aria-pressed="'+(S.lives==n)+'">'+n+' 條</button>').join('');
   $('optB').innerHTML=[1,2,3,5,8,99].map(n=>'<button class="ch" data-n="'+n+'" aria-pressed="'+(S.sb==n)+'">'+(n==99?'無限 ∞':n+' 顆')+'</button>').join('');
@@ -716,6 +722,7 @@ function renderBots(){
 renderBots();
 $('optS').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(!b)return;S.ps=+b.dataset.i;save();renderBots()});
 $('optZ').addEventListener('click',ev=>{const b=ev.target.closest('button[data-z]');if(!b)return;S.msz=b.dataset.z;save();renderBots()});
+$('optBS').addEventListener('click',ev=>{const b=ev.target.closest('button[data-n]');if(!b)return;S.bspd=+b.dataset.n;save();renderBots()});
 $('optBL').addEventListener('click',ev=>{const b=ev.target.closest('button[data-n]');if(!b)return;S.blives=+b.dataset.n;save();renderBots()});
 $('optL').addEventListener('click',ev=>{const b=ev.target.closest('button[data-n]');if(!b)return;S.lives=+b.dataset.n;save();renderBots()});
 $('optB').addEventListener('click',ev=>{const b=ev.target.closest('button[data-n]');if(!b)return;S.sb=+b.dataset.n;save();renderBots()});
@@ -868,10 +875,10 @@ function snap(){
   const fl=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(flames[y][x]>0)fl.push([x,y,r2(flames[y][x])]);
   return{t:'s',st:state,pt:r2(pt),sh:r2(Math.max(0,shake)),g:grid.map(r=>r.join('')).join(''),it:items.map(r=>r.map(v=>v||'.').join('')).join(''),f:fl,
     b:bombs.map(b=>[b.x,b.y,ents.indexOf(b.o),r2(time-b.born),r2(b.t)]),
-    e:ents.map(e=>[r2(e.x),r2(e.y),DIRS.findIndex(d=>d[0]==e.face[0]&&d[1]==e.face[1]),e.alive?1:0,r2(e.dt),e.mv?1:0,r2(e.frozen),r2(e.inv),e.buff.shield?1:0,r2(e.buff.dash),r2(e.buff.big),e.max,e.rng,r2(e.spd),r2(e.buff.invis),e.lives]),
+    e:ents.map(e=>[r2(e.x),r2(e.y),DIRS.findIndex(d=>d[0]==e.face[0]&&d[1]==e.face[1]),e.alive?1:0,r2(e.dt),e.mv?1:0,r2(e.frozen),r2(e.inv),e.buff.shield?1:0,r2(e.buff.dash),r2(e.buff.big),e.max,e.rng,r2(e.spd),r2(e.buff.invis),e.lives,r2(e.buff.slow)]),
     pl:planes.map(p=>[r2(p.x),p.y,p.dir]),dr:drops.map(d=>[d.x,d.y,r2(d.t)]),sp:sparks.map(s=>[s.x,s.y,r2(s.t)])};
 }
-const ghostP=()=>({x:-5,y:-5,alive:false,human:true,max:0,rng:0,spd:3.4,buff:{shield:false,dash:0,big:0,invis:0},frozen:0,inv:0,inp:{dirs:[]},face:[0,1]});
+const ghostP=()=>({x:-5,y:-5,alive:false,human:true,max:0,rng:0,spd:3.4,buff:{shield:false,dash:0,big:0,invis:0,slow:0},frozen:0,inv:0,inp:{dirs:[]},face:[0,1]});
 
 async function joinRoom(){
   const code=$('codeIn').value.replace(/\D/g,'');if(code.length!=4){setNetMsg('請輸入 4 位數房號');return}
@@ -903,7 +910,7 @@ function guestRecv(d){
     TH=MAPS[d.map|0]||MAPS[0];grid=[];floor=[];items=[];flames=[];portals=[];
     for(let y=0;y<H;y++){grid.push([]);floor.push([]);items.push(new Array(W).fill(null));flames.push(new Array(W).fill(0));
       for(let x=0;x<W;x++){grid[y].push(+d.g[y*W+x]||0);floor[y].push(+d.f[y*W+x]||0);if(floor[y][x]==2)portals.push([x,y])}}
-    ents=d.ents.slice(0,9).map(o=>({id:String(o.id),name:cleanName(o.name),human:!!o.human,ai:!o.human,L:cleanLook(o.L),x:+o.x||0,y:+o.y||0,nx:null,ny:null,p:0,mv:false,face:[0,1],buff:{shield:false,dash:0,big:0,invis:0},frozen:0,inv:0,max:1,rng:1,spd:3.4,alive:true,dt:0,ghost:new Set(),inp:{dirs:[]}}));
+    ents=d.ents.slice(0,9).map(o=>({id:String(o.id),name:cleanName(o.name),human:!!o.human,ai:!o.human,L:cleanLook(o.L),x:+o.x||0,y:+o.y||0,nx:null,ny:null,p:0,mv:false,face:[0,1],buff:{shield:false,dash:0,big:0,invis:0,slow:0},frozen:0,inv:0,max:1,rng:1,spd:3.4,alive:true,dt:0,ghost:new Set(),inp:{dirs:[]}}));
     P=ents.find(e=>e.id==net.myId)||ghostP();P2=null;cam.set=false;
     LIVES=Math.min(Math.max(d.lives|0,1),5);bombs=[];rebuildBG();planes=[];drops=[];sparks=[];pend=[];state='play';pt=0;shake=0;net.inGame=true;net.endT=0;
     $('mapName').textContent=TH.name+'・'+ents.filter(e=>e.human).length+' 位玩家';$('ov').hidden=true;show('game');state='play';return}
@@ -915,9 +922,9 @@ function guestRecv(d){
     for(const f of(Array.isArray(d.f)?d.f:[]).slice(0,W*H))if(Array.isArray(f)&&inb(f[0]|0,f[1]|0))flames[f[1]|0][f[0]|0]=+f[2]||0;
     bombs=(Array.isArray(d.b)?d.b:[]).slice(0,W*H).filter(b=>Array.isArray(b)&&inb(b[0]|0,b[1]|0)).map(b=>({x:b[0]|0,y:b[1]|0,o:ents[b[2]]||null,born:time-(+b[3]||0),t:+b[4]||0,r:1}));rebuildBG();
     {let fl1=0;for(const row of flames)for(const v of row)if(v>.45)fl1++;if(fl1>fl0)sfx.boom()}
-    (Array.isArray(d.e)?d.e:[]).slice(0,9).forEach((raw,i)=>{const e=ents[i];if(!e||!Array.isArray(raw))return;const a=raw.slice(0,16).map(v=>Number.isFinite(+v)?+v:0);
+    (Array.isArray(d.e)?d.e:[]).slice(0,9).forEach((raw,i)=>{const e=ents[i];if(!e||!Array.isArray(raw))return;const a=raw.slice(0,17).map(v=>Number.isFinite(+v)?+v:0);
       if(e.nx==null||Math.abs(a[0]-e.x)+Math.abs(a[1]-e.y)>2.5){e.x=a[0];e.y=a[1]}e.nx=a[0];e.ny=a[1];
-      e.face=DIRS[a[2]]||[0,1];e.alive=!!a[3];e.dt=a[4];e.mv=!!a[5];e.frozen=a[6];e.inv=a[7];e.buff.shield=!!a[8];e.buff.dash=a[9];e.buff.big=a[10];e.max=a[11];e.rng=a[12];e.spd=a[13];e.buff.invis=a[14];e.lives=Math.min(Math.max(a[15]|0,0),5)});
+      e.face=DIRS[a[2]]||[0,1];e.alive=!!a[3];e.dt=a[4];e.mv=!!a[5];e.frozen=a[6];e.inv=a[7];e.buff.shield=!!a[8];e.buff.dash=a[9];e.buff.big=a[10];e.max=a[11];e.rng=a[12];e.spd=a[13];e.buff.invis=a[14];e.lives=Math.min(Math.max(a[15]|0,0),5);e.buff.slow=a[16]});
     const arr=(v,n)=>(Array.isArray(v)?v:[]).slice(0,n).filter(Array.isArray),num=v=>Number.isFinite(+v)?+v:0;
     if(P&&lv0!=null&&P.lives<lv0)sfx.hit();
     planes=arr(d.pl,10).map(p=>({x:num(p[0]),y:num(p[1]),dir:num(p[2])<0?-1:1,targets:[]}));drops=arr(d.dr,10).map(o=>({x:num(o[0]),y:num(o[1]),t:num(o[2])}));sparks=arr(d.sp,60).map(o=>({x:num(o[0]),y:num(o[1]),t:num(o[2])}));
